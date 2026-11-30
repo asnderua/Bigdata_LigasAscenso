@@ -1,0 +1,19 @@
+#Experimento 2: Esquema inferido vs esquema explícito (lectura del CSV) - Diego Huamancoli
+
+import time
+ruta_csv = "/Volumes/workspace/bigdatat4/volumenbigdatat4/DirectorioBDT4/LigasdeAscenso_BD_completa_actualizada.csv"
+esquema_explicito = spark.table("proyectoT4.ligas").schema
+
+inicio = time.time()
+conteo_inferido = spark.read.csv(ruta_csv, header=True, inferSchema=True, sep=",").count()
+fin = time.time()
+t_inferido = fin - inicio
+print(f"Esquema inferido: {t_inferido:.2f} segundos ({conteo_inferido} filas)")
+
+inicio = time.time()
+conteo_explicito = spark.read.csv(ruta_csv, header=True, schema=esquema_explicito, sep=",").count()
+fin = time.time()
+t_explicito = fin - inicio
+print(f"Esquema explícito: {t_explicito:.2f} segundos ({conteo_explicito} filas)")
+
+display(spark.createDataFrame([("Esquema inferido", t_inferido), ("Esquema explícito", t_explicito)], ["condicion", "tiempo_segundos"]))
