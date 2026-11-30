@@ -1,0 +1,29 @@
+#Experimento 3: Uso de cache - Zbinher Irigoin Tamara
+import time
+from pyspark.sql.functions import col
+
+df_jugados = df_clean.filter(col("EstadoPartido") == "Finalizado")
+
+inicio = time.time()
+for repeticion in range(3):
+    calcular_kpi_estadio(df_jugados).count()
+fin = time.time()
+t_sin_cache = fin - inicio
+print(f"SIN cache, 3 repeticiones: {t_sin_cache:.2f} segundos")
+
+
+
+df_jugados_cache = df_clean.filter(col("EstadoPartido") == "Finalizado").cache()
+df_jugados_cache.count() 
+
+inicio = time.time()
+for repeticion in range(3):
+    calcular_kpi_estadio(df_jugados_cache).count()
+fin = time.time()
+t_con_cache = fin - inicio
+print(f"CON cache, 3 repeticiones: {t_con_cache:.2f} segundos")
+
+df_jugados_cache.unpersist()
+
+
+display(spark.createDataFrame([("Sin cache", t_sin_cache), ("Con cache", t_con_cache)], ["condicion", "tiempo_segundos"]))
