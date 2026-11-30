@@ -1,0 +1,20 @@
+#Experimentación 4: Acción count() vs collect() - Juan Taculi Galindo
+import time
+
+df_x5 = spark.table("proyectoT4.ligas_clean_x5")
+
+inicio = time.time()
+df_x5.count()
+fin = time.time()
+t_count = fin - inicio
+print(f"count(): {t_count:.2f} segundos")
+
+
+inicio = time.time()
+df_x5.collect()
+fin = time.time()
+t_collect = fin - inicio
+print(f"collect(): {t_collect:.2f} segundos")
+
+
+display(spark.createDataFrame([("count()", t_count), ("collect()", t_collect)], ["condicion", "tiempo_segundos"]))
