@@ -1,0 +1,42 @@
+#Experimento 1: Volumen de datos - Anderson Bartolome
+import time
+from pyspark.sql.functions import col, sum as _sum
+
+def calcular_kpi_estadio(df):
+    return (df
+        .groupBy("Estadio")
+        .agg(
+            _sum("IngresosPagados").alias("ingresos"),
+            _sum("BoletosPagados").alias("boletos"),
+            _sum("asist_valida").alias("asistencia"),
+            _sum("aforo_valido").alias("aforo")
+        )
+    )
+
+df_clean = spark.table("proyectoT4.ligas_clean")
+
+inicio = time.time()
+calcular_kpi_estadio(df_clean).count()
+fin = time.time()
+t_vol_x1 = fin - inicio
+print(f"Volumen x1 ({df_clean.count()} filas): {t_vol_x1:.2f} segundos")
+
+
+df_x5 = df_clean
+for i in range(1, 5):
+    df_x5 = df_x5.unionByName(df_clean.withColumn("IDpartido", col("IDpartido") + i * 100000))
+
+df_x5.write.mode("overwrite").saveAsTable("proyectoT4.ligas_clean_x5")
+print(f"Volumen x5: {df_x5.count()} filas")
+
+
+
+inicio = time.time()
+calcular_kpi_estadio(df_x5).count()
+fin = time.time()
+t_vol_x5 = fin - inicio
+print(f"Volumen x5 ({df_x5.count()} filas): {t_vol_x5:.2f} segundos")
+
+
+
+display(spark.createDataFrame([("x1", t_vol_x1), ("x5", t_vol_x5)], ["condicion", "tiempo_segundos"]))
