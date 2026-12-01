@@ -76,3 +76,40 @@ El modelo dimensional se estructura en torno a las siguientes entidades:
                │
                ▼
    [ Capa Gold: Data Marts Agregados (Asistencia, Ingresos, Ocupación) ]
+
+Plaintext├── dataset/
+│   ├── BD_Origen_Consolidado_3014Filas.csv   # Dataset consolidado transaccional
+│   └── Tablas_Origen_12Archivos/            # CSVs origen (Boleto, Partido, Estadio, Club, etc.)
+│
+├── sql-server/
+│   ├── 01_DDL_LigasdeAscenso.sql            # Creación de base de datos transaccional origen
+│   ├── 02_DDL_Staging_Ligas.sql             # Base de staging intermediaria
+│   ├── 03_DDL_DW_LigasdeAscenso.sql         # Data Warehouse dimensional (Kimball)
+│   ├── 04_Procedimientos_ETL.sql            # Scripts T-SQL y procedimientos almacenados
+│   └── Experimentos_Rendimiento_SQL.sql     # Consultas de prueba EXP-01 a EXP-04 (Índices, COUNT_BIG)
+│
+├── ssis-etl/
+│   └── ETL_LigasAscenso/                    # Proyecto de Visual Studio SSIS
+│       ├── Package.dtsx                     # Paquete principal con Flujo de Control y Datos
+│       ├── Preparar_Staging.sql             # Tareas de preparación de staging
+│       ├── Liberar_Staging.sql              # Tareas de limpieza de tablas intermedias
+│       └── Verificar_ETL.sql                # Scripts de validación de carga exitosa
+│
+├── databricks/
+│   ├── Notebook_BigData_LigasAscenso.py    # Pipeline PySpark (Bronze, Silver, Gold, Medallion)
+│   └── Experimentos_PySpark_Performance.py  # Pruebas de volumen, cacheo, particiones y Delta Lake
+│
+├── power-bi/
+│   └── LigasAscenso_actualizado.pbix       # Dashboard analítico interactivo
+│
+├── documentacion/
+│   ├── Informe_Final_Proyecto_BASAV.docx    # Informe académico completo
+│   ├── Informe_Final_Proyecto_BASAV.pdf     # Documento final en formato PDF
+│   ├── Word_Evidencias_Proyecto.docx        # Capturas de ejecución organizadas por código (E-01 a E-16)
+│   ├── Guia_Replicacion_Paso_a_Paso.docx    # Manual paso a paso para desplegar la solución
+│   └── Explicacion_Experimentos_BI_BD.docx  # Detalle metodológico y métricas de los experimentos
+│
+└── README.md                                # Documentación principal del repositorio
+🚀 Requisitos e InstalaciónPrerrequisitosSQL Server 2019 o superior con autenticación de Windows configurada.SQL Server Management Studio (SSMS).Visual Studio con la extensión de SQL Server Integration Services (SSIS).Power BI Desktop.Cuenta de Databricks (Community Edition o Workspace empresarial con soporte para Unity Catalog / Volúmenes).🛠️ Guía de Despliegue y Replicación1. Configuración del Entorno de Business Intelligence (SQL Server + SSIS)Clonar el repositorio:Bashgit clone [https://github.com/asnderua/Bigdata_LigasAscenso.git](https://github.com/asnderua/Bigdata_LigasAscenso.git)
+cd Bigdata_LigasAscenso
+Crear las bases de datos en SQL Server:Abre SSMS y ejecuta en orden:sql-server/01_DDL_LigasdeAscenso.sqlsql-server/02_DDL_Staging_Ligas.sqlsql-server/03_DDL_DW_LigasdeAscenso.sqlEjecutar el proceso ETL con SSIS:Abre el proyecto ssis-etl/ETL_LigasAscenso en Visual Studio.Configura los administradores de conexiones OLE DB apuntando a tu servidor local (local) usando autenticación de Windows.Ejecuta Package.dtsx para cargar las dimensiones y tablas de hechos.Verifica la correcta carga ejecutando ssis-etl/ETL_LigasAscenso/Verificar_ETL.sql en SSMS.Visualización en Power BI:Abre power-bi/LigasAscenso_actualizado.pbix en Power BI Desktop.Si es necesario, actualiza las credenciales de origen de datos en Inicio > Transformar datos > Configuración de origen de datos indicando tu servidor SQL local.2. Configuración del Pipeline de Big Data en DatabricksPreparar el entorno de almacenamiento (Unity Catalog / Volumes):En tu espacio de trabajo de Databricks, crea la estructura de volumen:/Volumes/workspace/online_retail/a/Onlineretail/Sube el archivo dataset/BD_Origen_Consolidado_3014Filas.csv a dicha ruta.Importar y ejecutar el Notebook:Ve a la sección Workspace en Databricks y selecciona Import.Sube el archivo databricks/Notebook_BigData_LigasAscenso.py.Asigna un cluster activo (Spark 3.x+) y ejecuta Run All.El script ejecutará la ingesta cruda, las transformaciones de la capa Silver, la creación de las tablas Gold Delta y la suite de benchmarking (EXP-01 a EXP-04).🔬 Experimentos de Rendimiento DocumentadosCódigoEntornoDescripción del ExperimentoObjetivo de EvaluaciónEXP-01SQL ServerCreación y evaluación de Índices Clustered vs Non-Clustered en FactVentas.Optimizar tiempos de respuesta en agregaciones de taquilla.EXP-02SQL ServerCompresión de filas/páginas en tabla stg_Boletos y verificación de espacio.Reducir el I/O en disco durante la fase de Staging.EXP-03DatabricksEvaluación de caché y persistencia en memoria de DataFrames grandes en PySpark.Medir la aceleración en consultas repetitivas de agregación.EXP-04DatabricksParticionamiento y optimización de tablas Delta por estadio (Estadio Max Agustín).Comparar escaneo completo de tabla vs. partition pruning.👥 Equipo de TrabajoProyecto desarrollado para la carrera de Ingeniería de Sistemas — Universidad Privada del Norte (UPN, Sede Los Olivos):Anderson Bartolomé Valencia (@asnderua)Diego Huamanccoli ChavezZbinher Irigoin TamaraJ. Tacuri Galindo
